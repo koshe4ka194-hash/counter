@@ -1,0 +1,58 @@
+<div id="multi-counters-classic" style="display:flex;flex-direction:column;align-items:center;gap:14px;min-width:110px;max-width:96vw;margin-top:32px;">
+    <div id="counters"></div>
+    <button id="add" style="margin-top:12px;font-size:1.5em;border:none;background:rgba(120,0,180,0.13);border-radius:14px;padding:8px 26px 6px 26px;color:#bb7fff;box-shadow:0 0 5px #bb7fff44,0 0 1px #fff inset;cursor:pointer;display:flex;align-items:center;gap:5px;">
+      <span style="font-size:1.18em;">+</span>
+    </button>
+  </div>
+</div>
+<script>
+  const STORAGE_KEY = "geniallyClassicMultiCounter";
+  let counters = [];
+  function loadCounters() {
+    try {
+      counters = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(counters)) counters = [];
+    } catch { counters = []; }
+  }
+  function saveCounters() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(counters));
+  }
+  function updateView() {
+    const container = document.getElementById("counters");
+    container.innerHTML = "";
+    counters.forEach((value, idx) => {
+      const el = document.createElement("div");
+      el.style = `
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5em;
+        background: rgba(255,255,255,0.11);
+        border-radius: 11px;
+        padding: 4px 9px;
+        margin-bottom: 2px;
+        min-width: 102px;
+        box-shadow: 0 0 7px #bb7fff88;
+      `;
+      el.innerHTML = `
+        <button style="font-size:1.2em;width:30px;height:30px;border-radius:50%;border:none;background:rgba(180,140,255,0.22);color:#bb7fff;cursor:pointer;display:flex;align-items:center;justify-content:center;">–</button>
+        <span style="display:inline-block;width:22px;text-align:center;font-size:1.4em;color:#fff;font-weight:600;">${value}</span>
+        <button style="font-size:1.2em;width:30px;height:30px;border-radius:50%;border:none;background:rgba(180,140,255,0.22);color:#bb7fff;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+        <button style="margin-left:7px;font-size:1em;width:26px;height:26px;border-radius:50%;border:none;background:rgba(230,230,255,0.14);color:#aaa;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Сброс">⭮</button>
+        <button style="margin-left:2px;font-size:1em;width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,90,90,0.13);color:#ff7d7d;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Удалить">✖</button>
+      `;
+      el.children[0].onclick = () => { counters[idx] = Math.max(0, counters[idx] - 1); saveCounters(); updateView(); };
+      el.children[2].onclick = () => { counters[idx] = counters[idx] + 1; saveCounters(); updateView(); };
+      el.children[3].onclick = () => { counters[idx] = 0; saveCounters(); updateView(); };
+      el.children[4].onclick = () => { counters.splice(idx,1); saveCounters(); updateView(); };
+      container.appendChild(el);
+    });
+  }
+  document.getElementById("add").onclick = () => {
+    counters.push(0);
+    saveCounters();
+    updateView();
+  };
+  loadCounters(); updateView();
+</script>
+</div>
